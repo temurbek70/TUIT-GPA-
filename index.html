@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPA Hisoblash (TATU)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+        
+        :root {
+            --primary-color: #004d99;
+            --secondary-color: #f7f7f7;
+            --text-color: #333;
+            --border-color: #ccc;
+            --error-color: #ff0000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo {
+            width: 80px;
+            height: auto;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-top: 10px;
+        }
+
+        .lang-switcher {
+            position: absolute;
+            top: 0;
+            right: 0;
+        }
+
+        .lang-switcher select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .subject-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .subject-list {
+            margin-top: 20px;
+        }
+
+        .subject-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .subject-number {
+            font-weight: bold;
+            font-size: 1.2em;
+            width: 30px;
+            text-align: right;
+            margin-right: 15px;
+            color: var(--primary-color);
+        }
+
+        .subject-item {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .subject-item input[type="number"], .subject-item select {
+            width: 100%;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: #003366;
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-create {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .btn-create:hover {
+            background-color: #218838;
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 14px;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .telegram-link {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--primary-color);
+            margin-top: 10px;
+        }
+
+        .telegram-link img {
+            width: 20px;
+            margin-right: 5px;
+        }
+        
+        /* Mobil moslashuvchanlik */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            .subject-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .subject-number {
+                width: 100%;
+                text-align: left;
+                margin-bottom: 5px;
+                margin-right: 0;
+            }
+            .subject-item {
+                grid-template-columns: 1fr;
+            }
+            .buttons {
+                flex-direction: column;
+            }
+            .subject-input-group {
+                flex-direction: column;
+            }
+            .lang-switcher {
+                position: static;
+                text-align: right;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="lang-switcher">
+            <select id="language-select">
+                <option value="uz">O'zbek</option>
+                <option value="qr">Qoraqolpoq</option>
+                <option value="ru">Русский</option>
+                <option value="kz">Қазақша</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+        <img src="TATU logotip.jpg" alt="TATU Logosi" class="logo">
+        <h1 id="main-title">GPA Hisoblash</h1>
+    </header>
+
+    <form id="gpa-form">
+        <div class="form-group">
+            <label for="course-select" id="course-label">Kursni tanlang:</label>
+            <select id="course-select">
+                <option value="1">1-kurs</option>
+                <option value="2">2-kurs</option>
+                <option value="3">3-kurs</option>
+                <option value="4">4-kurs</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="subject-count" id="subject-count-label">Fanlar sonini kiriting:</label>
+            <div class="subject-input-group">
+                <input type="number" id="subject-count" min="1" max="100">
+                <button type="button" class="btn btn-create" id="create-subjects-btn">Yaratish</button>
+            </div>
+            <div id="subject-count-error" class="error-message"></div>
+        </div>
+
+        <div id="subject-list" class="subject-list">
+            </div>
+
+        <div class="buttons">
+            <button type="submit" class="btn btn-primary" id="calculate-btn">Hisoblash</button>
+            <button type="button" class="btn btn-secondary" id="clear-btn">Tozalash</button>
+        </div>
+    </form>
+
+    <div id="result"></div>
+
+    <footer>
+        <p id="footer-text">
+            Savol va takliflar uchun: 
+            <a href="https://t.me/Temurbek777_UZB" target="_blank" class="telegram-link">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram Ikonkasi">
+                @Temurbek777_UZB
+            </a>
+        </p>
+        <p id="developer-text">
+            Dasturchi: 
+            <a href="https://t.me/Temurbek777_UZB" target="_blank" class="telegram-link">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram Ikonkasi">
+                @Temurbek777_UZB
+            </a>
+        </p>
+    </footer>
+</div>
+
+<script>
+    const translations = {
+        uz: {
+            title: "GPA Hisoblash (TATU)",
+            mainTitle: "GPA Hisoblash",
+            courseLabel: "Kursni tanlang:",
+            subjectCountLabel: "Fanlar sonini kiriting:",
+            createBtn: "Yaratish",
+            calculateBtn: "Hisoblash",
+            clearBtn: "Tozalash",
+            creditLabel: "Kredit",
+            gradeLabel: "Baho",
+            resultText: "Sizning GPA'ingiz:",
+            errorNoSubjects: "Iltimos, avval fanlar sonini kiriting va 'Yaratish' tugmasini bosing.",
+            errorInvalidInput: "Iltimos, barcha maydonlarni to'g'ri to'ldiring.",
+            errorMaxSubjects: "Maksimal Fanlar soni 100 tadan oshmasligi kerak yoki teng bo'lishi kerak.",
+            footerText: "Savol va takliflar uchun:",
+            developerText: "Dasturchi:",
+            subjectLabel: "fan"
+        },
+        qr: {
+            title: "GPA Esepbew (TATU)",
+            mainTitle: "GPA Esepbew",
+            courseLabel: "Kursi saylan'ız:",
+            subjectCountLabel: "Pánler sanın kiritin':",
+            createBtn: "Jaratiw",
+            calculateBtn: "Esepbew",
+            clearBtn: "Tazalaw",
+            creditLabel: "Kredit",
+            gradeLabel: "Baha",
+            resultText: "Sizdiń GPA'ńız:",
+            errorNoSubjects: "Iltimas, dáslep pánler sanın kiritin' hám 'Jaratiw' túymesin basıń.",
+            errorInvalidInput: "Iltimas, barlıq maydanlardı durıs toldırıń.",
+            errorMaxSubjects: "Maksimal pánler sanı 100 den aspaslıǵı kerek yaki teń bolıwı kerek.",
+            footerText: "Soraw hám usınıslar ushın:",
+            developerText: "Dástúrshı:",
+            subjectLabel: "pán"
+        },
+        ru: {
+            title: "Расчет GPA (ТАИТ)",
+            mainTitle: "Расчет GPA",
+            courseLabel: "Выберите курс:",
+            subjectCountLabel: "Введите количество предметов:",
+            createBtn: "Создать",
+            calculateBtn: "Рассчитать",
+            clearBtn: "Очистить",
+            creditLabel: "Кредит",
+            gradeLabel: "Оценка",
+            resultText: "Ваш GPA:",
+            errorNoSubjects: "Пожалуйста, сначала введите количество предметов и нажмите 'Создать'.",
+            errorInvalidInput: "Пожалуйста, правильно заполните все поля.",
+            errorMaxSubjects: "Максимальное количество предметов не должно превышать 100.",
+            footerText: "Для вопросов и предложений:",
+            developerText: "Разработчик:",
+            subjectLabel: "предмет"
+        },
+        kz: {
+            title: "GPA Esepteu (ТАИТ)",
+            mainTitle: "GPA Esepteu",
+            courseLabel: "Курсты таңдаңыз:",
+            subjectCountLabel: "Пәндер санын енгізіңіз:",
+            createBtn: "Жасау",
+            calculateBtn: "Есептеу",
+            clearBtn: "Тазалау",
+            creditLabel: "Кредит",
+            gradeLabel: "Баға",
+            resultText: "Сіздің GPA:",
+            errorNoSubjects: "Алдымен пәндер санын енгізіп, 'Жасау' түймесін басыңыз.",
+            errorInvalidInput: "Барлық өрістерді дұрыс толтырыңыз.",
+            errorMaxSubjects: "Пәндердің ең көп саны 100-ден аспауы керек немесе оған тең болуы керек.",
+            footerText: "Сұрақтар мен ұсыныстар үшін:",
+            developerText: "Әзірлеуші:",
+            subjectLabel: "пән"
+        },
+        en: {
+            title: "GPA Calculation (TUIT)",
+            mainTitle: "GPA Calculation",
+            courseLabel: "Select a course:",
+            subjectCountLabel: "Enter number of subjects:",
+            createBtn: "Create",
+            calculateBtn: "Calculate",
+            clearBtn: "Clear",
+            creditLabel: "Credit",
+            gradeLabel: "Grade",
+            resultText: "Your GPA is:",
+            errorNoSubjects: "Please enter the number of subjects and click 'Create' first.",
+            errorInvalidInput: "Please fill in all fields correctly.",
+            errorMaxSubjects: "The maximum number of subjects must not exceed 100.",
+            footerText: "For questions and suggestions:",
+            developerText: "Developer:",
+            subjectLabel: "subject"
+        }
+    };
+
+    const languageSelect = document.getElementById('language-select');
+    const createSubjectsBtn = document.getElementById('create-subjects-btn');
+    const form = document.getElementById('gpa-form');
+    const subjectCountInput = document.getElementById('subject-count');
+    const subjectListDiv = document.getElementById('subject-list');
+    const resultDiv = document.getElementById('result');
+    const clearBtn = document.getElementById('clear-btn');
+    const subjectCountErrorDiv = document.getElementById('subject-count-error');
+    const courseSelect = document.getElementById('course-select');
+
+    const MAX_SUBJECTS = 100;
+    let currentLang = 'uz';
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        const t = translations[lang];
+        document.title = t.title;
+        document.getElementById('main-title').textContent = t.mainTitle;
+        document.getElementById('course-label').textContent = t.courseLabel;
+        document.getElementById('subject-count-label').textContent = t.subjectCountLabel;
+        document.getElementById('create-subjects-btn').textContent = t.createBtn;
+        document.getElementById('calculate-btn').textContent = t.calculateBtn;
+        document.getElementById('clear-btn').textContent = t.clearBtn;
+        document.getElementById('footer-text').innerHTML = `${t.footerText} <a href="https://t.me/Temurbek777_UZB" target="_blank" class="telegram-link"><img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram Icon">@Temurbek777_UZB</a>`;
+        document.getElementById('developer-text').innerHTML = `${t.developerText} <a href="https://t.me/Temurbek777_UZB" target="_blank" class="telegram-link"><img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram Icon">@Temurbek777_UZB</a>`;
+        updateSubjectLabels();
+    }
+
+    function updateSubjectLabels() {
+        const t = translations[currentLang];
+        document.querySelectorAll('.subject-item .credit-label').forEach(label => {
+            label.textContent = t.creditLabel;
+        });
+        document.querySelectorAll('.subject-item .grade-label').forEach(label => {
+            label.textContent = t.gradeLabel;
+        });
+        document.querySelectorAll('.subject-number').forEach(element => {
+            const index = element.textContent.split('-')[0];
+            element.textContent = `${index}- ${t.subjectLabel}`;
+        });
+    }
+
+    function createSubjectInputs() {
+        const count = parseInt(subjectCountInput.value);
+        subjectCountErrorDiv.textContent = '';
+        subjectListDiv.innerHTML = '';
+        
+        if (isNaN(count) || count <= 0) {
+            return;
+        }
+
+        if (count > MAX_SUBJECTS) {
+            subjectCountErrorDiv.textContent = translations[currentLang].errorMaxSubjects;
+            return;
+        }
+
+        const t = translations[currentLang];
+        for (let i = 1; i <= count; i++) {
+            const subjectContainer = document.createElement('div');
+            subjectContainer.classList.add('subject-container');
+            
+            const subjectNumber = document.createElement('span');
+            subjectNumber.classList.add('subject-number');
+            subjectNumber.textContent = `${i}- ${t.subjectLabel}`;
+            
+            const subjectItem = document.createElement('div');
+            subjectItem.classList.add('subject-item');
+            subjectItem.innerHTML = `
+                <div class="form-group">
+                    <label class="credit-label">${t.creditLabel}</label>
+                    <select class="subject-credit">
+                        <option value="2">2</option>
+                        <option value="4">4</option>
+                        <option value="6">6</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="grade-label">${t.gradeLabel}</label>
+                    <select class="subject-grade">
+                        <option value="5">5</option>
+                        <option value="4">4</option>
+                        <option value="3">3</option>
+                        <option value="2">2</option>
+                    </select>
+                </div>
+            `;
+            subjectContainer.appendChild(subjectNumber);
+            subjectContainer.appendChild(subjectItem);
+            subjectListDiv.appendChild(subjectContainer);
+        }
+    }
+
+    languageSelect.addEventListener('change', (e) => {
+        setLanguage(e.target.value);
+        if (subjectCountInput.value) {
+            createSubjectInputs();
+        }
+    });
+
+    createSubjectsBtn.addEventListener('click', () => {
+        resultDiv.innerHTML = ''; 
+        createSubjectInputs();
+    });
+
+    subjectCountInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            createSubjectsBtn.click();
+        }
+    });
+
+    subjectCountInput.addEventListener('input', () => {
+        const count = parseInt(subjectCountInput.value);
+        if (count > MAX_SUBJECTS) {
+            subjectCountErrorDiv.textContent = translations[currentLang].errorMaxSubjects;
+        } else {
+            subjectCountErrorDiv.textContent = '';
+        }
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const t = translations[currentLang];
+
+        const credits = document.querySelectorAll('.subject-credit');
+        const grades = document.querySelectorAll('.subject-grade');
+        
+        if (credits.length === 0) {
+            resultDiv.innerHTML = `<span class="error-message">${t.errorNoSubjects}</span>`;
+            return;
+        }
+
+        let totalCreditPoints = 0;
+        let totalCredits = 0;
+        const selectedCourse = parseInt(courseSelect.value);
+        let divisorCredit = 0;
+
+        // Kursga qarab bo'luvchini belgilash
+        if (selectedCourse === 1) {
+            divisorCredit = 60;
+        } else if (selectedCourse === 2) {
+            divisorCredit = 120;
+        } else if (selectedCourse === 3) {
+            divisorCredit = 180;
+        } else if (selectedCourse === 4) {
+            divisorCredit = 240;
+        }
+
+        for (let i = 0; i < credits.length; i++) {
+            const credit = parseInt(credits[i].value);
+            const grade = parseInt(grades[i].value);
+            
+            if (grade !== 2) {
+                totalCreditPoints += credit * grade;
+                totalCredits += credit;
+            }
+        }
+        
+        let gpa = 0;
+        if (divisorCredit > 0) {
+            gpa = totalCreditPoints / divisorCredit;
+        }
+        
+        resultDiv.innerHTML = `<span style="color: var(--primary-color)">${t.resultText} ${gpa.toFixed(2)}</span>`;
+    });
+
+    clearBtn.addEventListener('click', () => {
+        form.reset();
+        subjectListDiv.innerHTML = '';
+        resultDiv.innerHTML = '';
+        subjectCountErrorDiv.textContent = '';
+    });
+
+    // Boshlang'ich holatda tilni sozlash
+    setLanguage('uz');
+</script>
+
+</body>
+</html>
